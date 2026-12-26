@@ -3,11 +3,11 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import attendance, auth, departments, employees
+from app.api.v1 import attendance, auth, departments, devices, employees
 from app.database.connection import get_db
 
 app = FastAPI(title="SmartHRMS")
-for module in (auth, departments, employees, attendance):
+for module in (auth, departments, employees, attendance, devices):
     app.include_router(module.router, prefix="/api/v1")
 
 
