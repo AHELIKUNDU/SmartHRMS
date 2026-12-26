@@ -1,0 +1,46 @@
+import { useEffect, useState } from "react";
+import { api } from "./services/api";
+
+const hours = (s) => {
+  const mins = Math.floor((new Date(s.clock_out ?? Date.now()) - new Date(s.clock_in)) / 60000);
+  return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+};
+
+export default function Attendance() {
+  const [sessions, setSessions] = useState([]);
+  const [error, setError] = useState("");
+  const open = sessions.find((s) => !s.clock_out);
+
+  const load = () =>
+    api("/attendance/me").then(setSessions).catch((e) => setError(e.message));
+
+  useEffect(() => { load(); }, []);
+
+  async function toggle() {
+    setError("");
+    try {
+      await api(`/attendance/${open ? "clock-out" : "clock-in"}`, { method: "POST" });
+    } catch (e) {
+      setError(e.message);
+    }
+    load();
+  }
+
+  return (
+    <section className="mx-auto max-w-4xl p-6">
+      <h2 className="text-xl font-semibold">Attendance</h2>
+      <button onClick={toggle} className="mt-3 rounded bg-blue-700 px-4 py-2 text-white">
+        {open ? "Clock out" : "Clock in"}
+      </button>
+      {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
+      <ul className="mt-3 divide-y divide-slate-200">
+        {sessions.map((s) => (
+          <li key={s.id} className="py-2">
+            {new Date(s.clock_in).toLocaleString()} to{" "}
+            {s.clock_out ? new Date(s.clock_out).toLocaleTimeString() : "now"} ({hours(s)})
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
