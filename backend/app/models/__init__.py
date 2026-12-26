@@ -4,3 +4,4 @@ from app.models.employee import Employee
 from app.models.attendance import AttendanceSession, AuditLog
 from app.models.device import Device
 from app.models.device import Device
+from app.models.device_event import DeviceEvent
