@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import Attendance from "./Attendance.jsx";
+import Dashboard from "./Dashboard.jsx";
 import Departments from "./Departments.jsx";
 import Employees from "./Employees.jsx";
 import { api } from "./services/api";
 
 export default function App() {
   const [user, setUser] = useState(null);
-  const [page, setPage] = useState("departments");
+  const [page, setPage] = useState("dashboard");
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
 
-  const loadUser = () =>
-    api("/auth/me").then(setUser).catch((e) => setError(e.message));
+  const loadUser = () => api("/auth/me").then(setUser).catch((e) => setError(e.message));
 
   useEffect(() => {
     if (sessionStorage.getItem("token")) loadUser();
@@ -32,7 +33,7 @@ export default function App() {
   function logout() {
     sessionStorage.removeItem("token");
     setUser(null);
-    setPage("departments");
+    setPage("dashboard");
   }
 
   const input = "w-full rounded border border-slate-300 px-3 py-2";
@@ -49,6 +50,7 @@ export default function App() {
     );
 
   const canEdit = ["super_admin", "hr_admin"].includes(user.role);
+  const pages = user.role === "employee" ? ["dashboard"] : ["dashboard", "departments", "employees"];
 
   return (
     <>
@@ -56,16 +58,19 @@ export default function App() {
         <span>{user.email} ({user.role.replace("_", " ")})</span>
         <button onClick={logout} className="text-blue-700">Log out</button>
       </header>
-      {["employee", "manager"].includes(user.role) && <Attendance />}
-      {user.role !== "employee" && (
-        <nav className="flex gap-4 px-4 pt-3 text-blue-700">
-          <button onClick={() => setPage("departments")}>Departments</button>
-          <button onClick={() => setPage("employees")}>Employees</button>
-        </nav>
+      <nav className="flex gap-4 px-4 pt-3 capitalize text-blue-700">
+        {pages.map((p) => (
+          <button key={p} onClick={() => setPage(p)} className={page === p ? "font-semibold underline" : ""}>{p}</button>
+        ))}
+      </nav>
+      {page === "dashboard" && (
+        <>
+          <Dashboard key={version} role={user.role} />
+          {["employee", "manager"].includes(user.role) && <Attendance onChange={() => setVersion((v) => v + 1)} />}
+        </>
       )}
-      {page === "employees" && user.role !== "employee"
-        ? <Employees canEdit={canEdit} />
-        : <Departments canEdit={canEdit} />}
+      {page === "departments" && <Departments canEdit={canEdit} />}
+      {page === "employees" && <Employees canEdit={canEdit} />}
     </>
   );
 }

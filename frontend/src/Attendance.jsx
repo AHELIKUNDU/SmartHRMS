@@ -6,20 +6,24 @@ const hours = (s) => {
   return `${Math.floor(mins / 60)}h ${mins % 60}m`;
 };
 
-export default function Attendance() {
+export default function Attendance({ onChange }) {
   const [sessions, setSessions] = useState([]);
   const [error, setError] = useState("");
   const open = sessions.find((s) => !s.clock_out);
 
-  const load = () =>
-    api("/attendance/me").then(setSessions).catch((e) => setError(e.message));
+  const load = () => api("/attendance/me").then(setSessions).catch((e) => setError(e.message));
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function toggle() {
     setError("");
     try {
       await api(`/attendance/${open ? "clock-out" : "clock-in"}`, { method: "POST" });
+      onChange?.();
     } catch (e) {
       setError(e.message);
     }
@@ -38,6 +42,7 @@ export default function Attendance() {
           <li key={s.id} className="py-2">
             {new Date(s.clock_in).toLocaleString()} to{" "}
             {s.clock_out ? new Date(s.clock_out).toLocaleTimeString() : "now"} ({hours(s)})
+            {s.reason && s.reason !== "MANUAL" && ` · automatic: ${s.reason}`}
           </li>
         ))}
       </ul>

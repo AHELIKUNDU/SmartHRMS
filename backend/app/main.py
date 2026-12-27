@@ -7,7 +7,8 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import approvals, attendance, auth, departments, devices, employees
+from app.api.v1 import (approvals, attendance, auth, dashboard, departments, devices,
+                        employees)
 from app.database.connection import SessionLocal, get_db
 from app.services.attendance_engine import sweep
 from app.services.notification_service import send_pending
@@ -37,7 +38,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="SmartHRMS", lifespan=lifespan)
-for module in (auth, departments, employees, attendance, devices, approvals):
+for module in (auth, departments, employees, attendance, devices, approvals, dashboard):
     app.include_router(module.router, prefix="/api/v1")
 
 
