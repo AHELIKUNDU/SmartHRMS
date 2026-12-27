@@ -53,6 +53,8 @@ def _run(on_event):
                     # the first message only reports the current state
                     if lid_state is not None and setting.data == 0 and lid_state != 0:
                         on_event("LAPTOP_LID_CLOSED")
+                    if lid_state == 0 and setting.data != 0:
+                        on_event("LAPTOP_LID_OPENED")
                     lid_state = setting.data
             return 1
         if message == 0x0016 and wparam:  # WM_ENDSESSION: shutdown or logoff

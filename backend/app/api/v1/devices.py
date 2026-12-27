@@ -13,6 +13,7 @@ from app.api.v1.attendance import my_employee
 from app.core.permissions import require_roles
 from app.database.connection import get_db
 from app.models import AttendanceSession, AuditLog, Device, DeviceEvent, Employee, Role
+from app.services.attendance_engine import apply_event
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
@@ -64,6 +65,7 @@ def list_devices(db: Session = Depends(get_db)):
 class EventIn(BaseModel):
     event_uid: UUID
     event_type: Literal["INACTIVITY_STARTED", "ACTIVITY_RESUMED", "LAPTOP_LID_CLOSED",
+                        "LAPTOP_LID_OPENED",
                         "LAPTOP_SLEEP", "LAPTOP_RESUMED", "SYSTEM_SHUTDOWN"]
     event_time: AwareDatetime
     idle_seconds: int = Field(ge=0)
@@ -89,12 +91,7 @@ def receive_event(data: EventIn, x_device_token: str = Header(),
         .where(AttendanceSession.employee_id == employee.id,
                AttendanceSession.clock_out.is_(None))
         .with_for_update())
-    changes = {"INACTIVITY_STARTED": ("ACTIVE", "INACTIVE_PENDING"),
-               "ACTIVITY_RESUMED": ("INACTIVE_PENDING", "ACTIVE")}
-    if session and data.event_type in changes and data.event_time >= session.clock_in:
-        old, new = changes[data.event_type]
-        if session.status == old:
-            session.status = new
-            db.add(AuditLog(user_id=employee.user_id, action=new))
+    if session and data.event_time >= session.clock_in:
+        apply_event(db, session, employee, data.event_type, data.event_time)
     db.commit()
     return {"result": "recorded"}

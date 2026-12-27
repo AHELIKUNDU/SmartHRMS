@@ -1,13 +1,43 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import attendance, auth, departments, devices, employees
-from app.database.connection import get_db
+from app.api.v1 import approvals, attendance, auth, departments, devices, employees
+from app.database.connection import SessionLocal, get_db
+from app.services.attendance_engine import sweep
+from app.services.notification_service import send_pending
 
-app = FastAPI(title="SmartHRMS")
-for module in (auth, departments, employees, attendance, devices):
+
+def run_jobs():
+    with SessionLocal() as db:
+        sweep(db)
+    with SessionLocal() as db:
+        send_pending(db)
+
+
+async def run_forever():
+    while True:
+        try:
+            await asyncio.to_thread(run_jobs)
+        except Exception:
+            logging.exception("Background job failed")
+        await asyncio.sleep(15)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    task = asyncio.create_task(run_forever())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="SmartHRMS", lifespan=lifespan)
+for module in (auth, departments, employees, attendance, devices, approvals):
     app.include_router(module.router, prefix="/api/v1")
 
 
