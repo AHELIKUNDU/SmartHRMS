@@ -3,6 +3,8 @@ import Attendance from "./Attendance.jsx";
 import Dashboard from "./Dashboard.jsx";
 import Departments from "./Departments.jsx";
 import Employees from "./Employees.jsx";
+import Leave from "./Leave.jsx";
+import Requests from "./Requests.jsx";
 import { api } from "./services/api";
 
 export default function App() {
@@ -50,7 +52,7 @@ export default function App() {
     );
 
   const canEdit = ["super_admin", "hr_admin"].includes(user.role);
-  const pages = user.role === "employee" ? ["dashboard"] : ["dashboard", "departments", "employees"];
+  const pages = user.role === "employee" ? ["dashboard", "requests", "leave"] : ["dashboard", "requests", "leave", "departments", "employees"];
 
   return (
     <>
@@ -69,6 +71,8 @@ export default function App() {
           {["employee", "manager"].includes(user.role) && <Attendance onChange={() => setVersion((v) => v + 1)} />}
         </>
       )}
+      {page === "requests" && <Requests role={user.role} />}
+      {page === "leave" && <Leave role={user.role} />}
       {page === "departments" && <Departments canEdit={canEdit} />}
       {page === "employees" && <Employees canEdit={canEdit} />}
     </>

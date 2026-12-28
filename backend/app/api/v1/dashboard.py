@@ -39,7 +39,7 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(current_user))
             select(AttendanceSession)
             .where(AttendanceSession.employee_id == employee.id,
                    AttendanceSession.clock_out.is_not(None),
-                   AttendanceSession.reason != "MANUAL")
+                   AttendanceSession.reason.not_in(["MANUAL", "CORRECTED"]))
             .order_by(AttendanceSession.clock_out.desc()).limit(1))
         online = db.scalar(select(Device.id).where(
             Device.employee_id == employee.id,

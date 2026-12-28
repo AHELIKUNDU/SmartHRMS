@@ -1,3 +1,5 @@
+import time
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
@@ -12,13 +14,23 @@ from app.schemas.auth import UserCreate, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+MAX_FAILURES, WINDOW_SECONDS = 5, 900
+failures: dict[str, list[float]] = {}  # in memory: resets when the server restarts
+
 
 @router.post("/login")
 def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == form.username.strip().lower()))
+    email = form.username.strip().lower()
+    now = time.monotonic()
+    recent = [t for t in failures.get(email, []) if now - t < WINDOW_SECONDS]
+    if len(recent) >= MAX_FAILURES:
+        raise HTTPException(429, "Too many attempts. Try again in 15 minutes")
+    user = db.scalar(select(User).where(User.email == email))
     valid = hasher.verify(form.password, user.password_hash if user else DUMMY_HASH)
     if not user or not valid or not user.is_active:
+        failures[email] = recent + [now]
         raise HTTPException(401, "Wrong email or password")
+    failures.pop(email, None)
     return {"access_token": create_token(user.id), "token_type": "bearer"}
 
 

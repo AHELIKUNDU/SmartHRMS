@@ -42,7 +42,7 @@ export default function Attendance({ onChange }) {
           <li key={s.id} className="py-2">
             {new Date(s.clock_in).toLocaleString()} to{" "}
             {s.clock_out ? new Date(s.clock_out).toLocaleTimeString() : "now"} ({hours(s)})
-            {s.reason && s.reason !== "MANUAL" && ` · automatic: ${s.reason}`}
+            {s.reason && s.reason !== "MANUAL" && (s.reason === "CORRECTED" ? " · corrected" : ` · automatic: ${s.reason}`)}
           </li>
         ))}
       </ul>

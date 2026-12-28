@@ -6,3 +6,5 @@ from app.models.device import Device
 from app.models.device_event import DeviceEvent
 from app.models.approval import ApprovedTime
 from app.models.notification import Notification
+from app.models.work_request import WorkRequest
+from app.models.leave import Holiday, Leave

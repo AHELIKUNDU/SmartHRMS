@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.v1 import (approvals, attendance, auth, dashboard, departments, devices,
-                        employees)
+                        employees, leaves, requests)
 from app.database.connection import SessionLocal, get_db
 from app.services.attendance_engine import sweep
 from app.services.notification_service import send_pending
@@ -38,7 +38,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="SmartHRMS", lifespan=lifespan)
-for module in (auth, departments, employees, attendance, devices, approvals, dashboard):
+for module in (auth, departments, employees, attendance, devices, approvals, dashboard, requests, leaves):
     app.include_router(module.router, prefix="/api/v1")
 
 
