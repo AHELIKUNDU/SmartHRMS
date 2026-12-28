@@ -81,3 +81,8 @@ app.include_router(password_reset.router, prefix="/api/v1")
 from app.api.v1 import me  # noqa: E402
 
 app.include_router(me.router, prefix="/api/v1")
+
+
+from app.api.v1 import orbit  # noqa: E402
+
+app.include_router(orbit.router, prefix="/api/v1")
