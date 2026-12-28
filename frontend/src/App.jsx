@@ -1,3 +1,4 @@
+import ForgotPassword from "./ForgotPassword.jsx";
 import Profile from "./Profile.jsx";
 import Insights from "./Insights.jsx";
 import JobRoles from "./JobRoles.jsx";
@@ -47,6 +48,7 @@ export default function App() {
 
   if (!user)
     return (
+      <>
       <form onSubmit={login} className="mx-auto max-w-sm space-y-3 p-6">
         <h1 className="text-2xl font-semibold">Log in to SmartHRMS</h1>
         <input className={input} name="username" type="email" aria-label="Email" placeholder="Email" required />
@@ -54,6 +56,8 @@ export default function App() {
         <button className="w-full rounded bg-blue-700 py-2 text-white">Log in</button>
         {error && <p role="alert" className="text-red-700">{error}</p>}
       </form>
+      <ForgotPassword />
+      </>
     );
 
   const canEdit = ["super_admin", "hr_admin"].includes(user.role);
