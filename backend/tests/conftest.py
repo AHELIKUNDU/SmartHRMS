@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from app.core.config import settings
@@ -21,7 +22,9 @@ from app.models import Department, Employee, User  # noqa: E402
 @pytest.fixture(scope="session", autouse=True)
 def fresh_database():
     assert engine.url.database == "smarthrms_test"
-    Base.metadata.drop_all(engine)
+    with engine.begin() as connection:  # only the test database, checked above
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
     Base.metadata.create_all(engine)
 
 
@@ -62,3 +65,4 @@ def make_employee():
             db.commit()
             return employee.id, user.id
     return make
+

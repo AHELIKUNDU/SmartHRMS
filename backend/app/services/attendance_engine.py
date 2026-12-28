@@ -48,7 +48,7 @@ def sweep(db):
             .where(ApprovedTime.employee_id == employee.id,
                    ApprovedTime.start_time <= now, ApprovedTime.end_time > now)
             .order_by(ApprovedTime.end_time.desc()).limit(1))
-        if approval and session.pending_reason == "INACTIVITY":
+        if approval and (session.pending_reason == "INACTIVITY" or approval.kind == "BREAK"):
             session.status = "EXEMPT"
             session.deadline = approval.end_time + timedelta(seconds=settings.grace_seconds)
         else:

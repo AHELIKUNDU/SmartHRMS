@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./services/api";
+import BreakCard from "./BreakCard.jsx";
 
 const THEMES = {
   Default: { match: null, colors: ["#4338ca", "#7c3aed"], icon: "🪐", greet: "Have a great day" },
@@ -192,13 +193,13 @@ export default function Orbit({ user }) {
   );
 
   const pages = {
-    Home: <>{actions}{balances}{holidays(upcoming.slice(0, 6))}</>,
-    Attendance: <>{actions}{table(["Date", "In", "Out", "Note"], sessions.map((s) => [
+    Home: <>{actions}{home.has_profile && <BreakCard />}{balances}{holidays(upcoming.slice(0, 6))}</>,
+    Attendance: <>{actions}<BreakCard />{table(["Date", "In", "Out", "Note"], sessions.map((s) => [
       new Date(s.clock_in).toLocaleDateString(), time(s.clock_in), s.clock_out ? time(s.clock_out) : "now", s.reason?.replaceAll("_", " ").toLowerCase()]))}</>,
     Leave: <>{balances}<div><Button onClick={() => goTo("leave")}>Apply or check leave</Button></div>{holidays(home.holidays)}</>,
     "Effective hours": <>{hoursCards}{hours && table(["Day", "First in", "Last out", "Gross", "Effective"], [...hours.days].reverse()
       .map((d) => [d.day, time(d.first_in), time(d.last_out), hm(d.gross_minutes), hm(d.effective_minutes)]))}</>,
-    Actions: actions,
+    Actions: <>{actions}{home.has_profile && <BreakCard />}</>,
     Calendar: calendar(),
   };
   const mine = home.has_profile ? ["Attendance", "Leave", "Effective hours", "Actions", "Calendar"] : ["Calendar"];

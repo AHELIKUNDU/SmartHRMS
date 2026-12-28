@@ -61,6 +61,10 @@ def summary(db: Session = Depends(get_db), employee: Employee = Depends(my_emplo
                         .join(Device, Device.id == DeviceEvent.device_id)
                         .where(Device.employee_id == employee.id, DeviceEvent.event_time >= since)
                         .order_by(DeviceEvent.event_time)).all()
+    breaks = db.execute(select(ApprovedTime.start_time, ApprovedTime.end_time)
+                        .where(ApprovedTime.employee_id == employee.id,
+                               ApprovedTime.kind == "BREAK",
+                               ApprovedTime.end_time >= since)).all()
     meetings = db.execute(select(ApprovedTime.start_time, ApprovedTime.end_time)
                           .where(ApprovedTime.employee_id == employee.id,
                                  ApprovedTime.kind == "MEETING",
@@ -77,6 +81,7 @@ def summary(db: Session = Depends(get_db), employee: Employee = Depends(my_emplo
             # idle time is counted per session, so an old unmatched event can't spill over
             own = [e for e in events if s.clock_in <= e[1] <= end]
             gaps = subtract(away_spans(own, end), [tuple(m) for m in meetings])
+            gaps = merge([tuple(g) for g in gaps] + [tuple(b) for b in breaks])  # breaks are not work
             worked += (end - s.clock_in).total_seconds()
             away += overlap(gaps, s.clock_in, end)
         last = max((s.clock_out or now for s in mine), default=None)

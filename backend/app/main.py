@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import (analytics, approvals, attendance, auth, dashboard, departments, devices,
+from app.api.v1 import (analytics, approvals, locations, attendance, auth, dashboard, departments, devices,
                         employees, leaves, requests)
 from app.database.connection import SessionLocal, get_db
 from app.services.attendance_engine import sweep
@@ -38,7 +38,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="SmartHRMS", lifespan=lifespan)
-for module in (auth, departments, employees, attendance, devices, approvals, dashboard, requests, leaves, analytics):
+for module in (auth, departments, employees, attendance, devices, approvals, dashboard, requests, leaves, analytics, locations):
     app.include_router(module.router, prefix="/api/v1")
 
 
@@ -56,33 +56,3 @@ def root():
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return Response(status_code=204)
-
-
-from app.api.v1 import users  # noqa: E402
-
-app.include_router(users.router, prefix="/api/v1")
-
-
-from app.api.v1 import workforce  # noqa: E402
-
-app.include_router(workforce.router, prefix="/api/v1")
-
-
-from app.api.v1 import profile  # noqa: E402
-
-app.include_router(profile.router, prefix="/api/v1")
-
-
-from app.api.v1 import password_reset  # noqa: E402
-
-app.include_router(password_reset.router, prefix="/api/v1")
-
-
-from app.api.v1 import me  # noqa: E402
-
-app.include_router(me.router, prefix="/api/v1")
-
-
-from app.api.v1 import orbit  # noqa: E402
-
-app.include_router(orbit.router, prefix="/api/v1")

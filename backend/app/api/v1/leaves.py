@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.attendance import my_employee
 from app.core.permissions import current_user, require_roles
 from app.database.connection import get_db
+from app.services.calendar_rules import day_type
 from app.models import AuditLog, Employee, Holiday, Leave, Role, User
 
 router = APIRouter(prefix="/leaves", tags=["leaves"])
@@ -40,7 +41,7 @@ def today():
 def working_days(db, start, end):
     holidays = set(db.scalars(select(Holiday.day).where(Holiday.day.between(start, end))))
     days = (start + timedelta(n) for n in range((end - start).days + 1))
-    return sum(1 for d in days if d.weekday() < 5 and d not in holidays)
+    return sum(1 for d in days if day_type(d) != "OFF" and d not in holidays)
 
 
 @router.post("", status_code=201)

@@ -10,6 +10,8 @@ from app.core.permissions import current_user
 from app.database.connection import get_db
 from app.models import AttendanceSession, AuditLog, Employee, User
 
+from app.services.location_check import Position, check_location
+
 router = APIRouter(prefix="/attendance", tags=["attendance"])
 
 
@@ -30,7 +32,8 @@ def my_employee(db: Session = Depends(get_db), user: User = Depends(current_user
 
 
 @router.post("/clock-in", response_model=SessionOut, status_code=201)
-def clock_in(db: Session = Depends(get_db), employee: Employee = Depends(my_employee)):
+def clock_in(where: Position, db: Session = Depends(get_db), employee: Employee = Depends(my_employee)):
+    check_location(db, employee.id, where)
     session = AttendanceSession(employee_id=employee.id)
     db.add_all([session, AuditLog(user_id=employee.user_id, action="CLOCK_IN")])
     try:
