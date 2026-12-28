@@ -113,3 +113,4 @@ export default function Dashboard({ role }) {
       )}
     </main>
   );
+}

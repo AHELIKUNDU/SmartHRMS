@@ -56,3 +56,8 @@ def root():
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return Response(status_code=204)
+
+
+from app.api.v1 import users  # noqa: E402
+
+app.include_router(users.router, prefix="/api/v1")
