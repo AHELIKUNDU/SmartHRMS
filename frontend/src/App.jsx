@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Analytics from "./Analytics.jsx";
 import Attendance from "./Attendance.jsx";
 import Dashboard from "./Dashboard.jsx";
 import Departments from "./Departments.jsx";
@@ -52,7 +53,7 @@ export default function App() {
     );
 
   const canEdit = ["super_admin", "hr_admin"].includes(user.role);
-  const pages = user.role === "employee" ? ["dashboard", "requests", "leave"] : ["dashboard", "requests", "leave", "departments", "employees"];
+  const pages = user.role === "employee" ? ["dashboard", "requests", "leave"] : ["dashboard", "requests", "leave", "analytics", "departments", "employees"];
 
   return (
     <>
@@ -73,6 +74,7 @@ export default function App() {
       )}
       {page === "requests" && <Requests role={user.role} />}
       {page === "leave" && <Leave role={user.role} />}
+      {page === "analytics" && <Analytics />}
       {page === "departments" && <Departments canEdit={canEdit} />}
       {page === "employees" && <Employees canEdit={canEdit} />}
     </>

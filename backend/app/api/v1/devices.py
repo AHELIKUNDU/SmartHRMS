@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.attendance import my_employee
 from app.core.permissions import require_roles
 from app.database.connection import get_db
-from app.models import AttendanceSession, AuditLog, Device, DeviceEvent, Employee, Role
+from app.models import ApprovedTime, AttendanceSession, AuditLog, Device, DeviceEvent, Employee, Role
 from app.services.attendance_engine import apply_event
 
 router = APIRouter(prefix="/devices", tags=["devices"])
@@ -93,5 +93,15 @@ def receive_event(data: EventIn, x_device_token: str = Header(),
         .with_for_update())
     if session and data.event_time >= session.clock_in:
         apply_event(db, session, employee, data.event_type, data.event_time)
+    warn = None
+    if (data.event_type == "INACTIVITY_STARTED" and session
+            and session.status == "INACTIVE_PENDING" and session.deadline):
+        now = datetime.now(timezone.utc)
+        approved = db.scalar(select(ApprovedTime.id).where(
+            ApprovedTime.employee_id == employee.id, ApprovedTime.start_time <= now,
+            ApprovedTime.end_time > now).limit(1))
+        left = int((session.deadline - now).total_seconds())
+        if not approved and left > 0:
+            warn = left
     db.commit()
-    return {"result": "recorded"}
+    return {"result": "recorded", "warn_seconds": warn}

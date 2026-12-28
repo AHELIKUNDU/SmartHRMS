@@ -1,6 +1,8 @@
+import ctypes
 import json
 import logging
 import platform
+import sys
 import threading
 import time
 import uuid
@@ -13,7 +15,12 @@ from agent import event_queue, power_monitor
 from agent.config import API_URL, HEARTBEAT_SECONDS, IDLE_SECONDS, STATE_FILE
 from agent.input_monitor import idle_seconds
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+handlers = [logging.FileHandler(STATE_FILE.with_name("agent.log"), encoding="utf-8")]
+if sys.stderr:  # pythonw, used at startup, has no console
+    handlers.append(logging.StreamHandler())
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                    handlers=handlers)
 lock = threading.RLock()
 
 
@@ -41,6 +48,12 @@ def post(path, state, body=None):
                          headers={"X-Device-Token": state["token"]}, timeout=3)
 
 
+def popup(text):
+    # topmost warning box, on its own thread so the agent keeps running
+    threading.Thread(target=ctypes.windll.user32.MessageBoxW,
+                     args=(None, text, "SmartHRMS", 0x11030), daemon=True).start()
+
+
 def add_event(kind):
     with lock:
         queue = event_queue.load()
@@ -59,6 +72,10 @@ def flush(state):
                 response = post("events", state, queue[0])
                 if response.status_code not in (400, 422):
                     response.raise_for_status()
+                    left = response.json().get("warn_seconds")
+                    if left:
+                        popup(f"No activity detected. You will be clocked out in about "
+                              f"{left} seconds. Move the mouse or click OK to stay clocked in.")
                 queue.pop(0)
                 event_queue.save(queue)
         except requests.RequestException as error:
@@ -66,6 +83,15 @@ def flush(state):
 
 
 def main():
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    mutex = kernel32.CreateMutexW(None, False, "SmartHRMSAgentSingle")
+    if ctypes.get_last_error() == 183:  # already running
+        logging.warning("The agent is already running")
+        return
+    if not STATE_FILE.exists() and not sys.stdin:
+        popup("Run 'python -m agent.main' once to register this laptop.")
+        time.sleep(30)
+        return
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else register()
 
     def on_power_event(kind):
