@@ -1,3 +1,4 @@
+import MyDashboard from "./MyDashboard.jsx";
 import ForgotPassword from "./ForgotPassword.jsx";
 import Profile from "./Profile.jsx";
 import Insights from "./Insights.jsx";
@@ -69,6 +70,7 @@ export default function App() {
         <span>{user.email} ({user.role.replace("_", " ")})</span>
         <button onClick={logout} className="text-blue-700">Log out</button>
       </header>
+      {user.role !== "super_admin" && <MyDashboard />}
       <Profile />
       {["super_admin", "hr_admin"].includes(user.role) && <JobRoles />}
       {user.role !== "employee" && <Insights />}

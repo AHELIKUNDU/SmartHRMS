@@ -76,3 +76,8 @@ app.include_router(profile.router, prefix="/api/v1")
 from app.api.v1 import password_reset  # noqa: E402
 
 app.include_router(password_reset.router, prefix="/api/v1")
+
+
+from app.api.v1 import me  # noqa: E402
+
+app.include_router(me.router, prefix="/api/v1")
