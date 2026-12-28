@@ -1,3 +1,5 @@
+import Insights from "./Insights.jsx";
+import JobRoles from "./JobRoles.jsx";
 import Users from "./Users.jsx";
 import { useEffect, useState } from "react";
 import Analytics from "./Analytics.jsx";
@@ -62,6 +64,8 @@ export default function App() {
         <span>{user.email} ({user.role.replace("_", " ")})</span>
         <button onClick={logout} className="text-blue-700">Log out</button>
       </header>
+      {["super_admin", "hr_admin"].includes(user.role) && <JobRoles />}
+      {user.role !== "employee" && <Insights />}
       {user.role === "super_admin" && <Users />}
       <nav className="flex gap-4 px-4 pt-3 capitalize text-blue-700">
         {pages.map((p) => (
