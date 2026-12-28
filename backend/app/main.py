@@ -66,3 +66,8 @@ app.include_router(users.router, prefix="/api/v1")
 from app.api.v1 import workforce  # noqa: E402
 
 app.include_router(workforce.router, prefix="/api/v1")
+
+
+from app.api.v1 import profile  # noqa: E402
+
+app.include_router(profile.router, prefix="/api/v1")
