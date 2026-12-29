@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { api } from "./services/api";
 
 const input = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2";
@@ -39,7 +39,7 @@ export default function Directory() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <input className={`${input} max-w-sm`} placeholder="Search name, email or job role" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className={`${input} max-w-sm`} placeholder="Search name, email or designation" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className={`${input} max-w-44`} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {Object.entries(LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -63,7 +63,7 @@ export default function Directory() {
               <h3 className="text-xl font-bold">{draft.name}</h3>
               <button onClick={() => setDraft(null)} aria-label="Close">✕</button>
             </div>
-            <p className="text-sm text-slate-500">{draft.email}<br />{draft.title || "No job role set"} · {draft.phone || "No phone"}</p>
+            <p className="text-sm text-slate-500">{draft.email}<br />{draft.title || "No designation set"} · {draft.phone || "No phone"}</p>
             <label className="block text-sm">Manager
               <select className={input} value={draft.manager_id ?? ""} onChange={(e) => set("manager_id", e.target.value ? Number(e.target.value) : null)}>
                 <option value="">None</option>

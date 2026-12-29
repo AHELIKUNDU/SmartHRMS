@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "./services/api";
@@ -72,7 +72,7 @@ export default function Insights() {
             </AreaChart>
           </Panel>
           <div className="grid gap-4 md:grid-cols-2">
-            <Panel title="People by job role" empty={!data.roles.length}>{donut(data.roles)}</Panel>
+            <Panel title="People by designation" empty={!data.roles.length}>{donut(data.roles)}</Panel>
             <Panel title="How sessions ended" empty={!data.reasons.length}>{donut(data.reasons)}</Panel>
             <Panel title="Arrival time" empty={!data.arrivals.length}>{bars(data.arrivals, COLORS[4], "Arrivals")}</Panel>
             <Panel title="Most hours worked" empty={!data.top.length}>{bars(data.top, COLORS[5], "Hours")}</Panel>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { api } from "./services/api";
 
 const ROLES = ["Software Engineer", "Senior Software Engineer", "Tech Lead", "Engineering Manager", "QA Engineer",
@@ -16,7 +16,7 @@ function Row({ person, options, onSave }) {
     <li className="flex flex-wrap items-center justify-between gap-2 py-2">
       <span>{person.email}</span>
       <span className="flex flex-wrap gap-2">
-        <select className={input} aria-label={`Job role for ${person.email}`} value={choice}
+        <select className={input} aria-label={`Designation for ${person.email}`} value={choice}
           onChange={(e) => setChoice(e.target.value)}>
           <option value="" disabled>Select a role</option>
           {options.map((r) => <option key={r}>{r}</option>)}
@@ -53,7 +53,7 @@ export default function JobRoles() {
   return (
     <section className="mx-auto max-w-4xl px-6 pt-4">
       <button onClick={() => { if (!open) load(); setOpen(!open); }} className="font-semibold text-blue-700">
-        {open ? "Hide job roles" : "Manage job roles"}
+        {open ? "Hide designations" : "Manage designations"}
       </button>
       {message && <p role="status" className="py-1 text-green-700">{message}</p>}
       {open && (
