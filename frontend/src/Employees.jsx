@@ -1,3 +1,4 @@
+import JobRoleSelect from "./JobRoleSelect.jsx";
 import { useEffect, useState } from "react";
 import { api } from "./services/api";
 
@@ -50,7 +51,7 @@ export default function Employees({ canEdit }) {
       {canEdit && (
         <form key={editing?.id ?? "new"} onSubmit={save} className="mt-4 grid gap-2 sm:grid-cols-2">
           <input className={input} name="full_name" aria-label="Full name" placeholder="Full name" defaultValue={editing?.full_name} required />
-          <input className={input} name="designation" aria-label="Designation" placeholder="Designation" defaultValue={editing?.designation} required />
+          <JobRoleSelect className={input} name="designation" aria-label="Designation" placeholder="Designation" defaultValue={editing?.designation} required />
           <select className={input} name="department_id" aria-label="Department" defaultValue={editing?.department_id ?? ""} required>
             <option value="" disabled>Choose department</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
