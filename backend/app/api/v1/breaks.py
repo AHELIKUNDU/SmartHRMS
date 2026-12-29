@@ -12,7 +12,7 @@ router = APIRouter(prefix="/breaks", tags=["breaks"])
 IST = timezone(timedelta(hours=5, minutes=30))
 SHIFT_START = time(10, 0)
 SHIFT_END = time(18, 0)
-LATE_GRACE_MINUTES = 10
+LATE_GRACE_MINUTES = 15
 BREAK_MINUTES = 60  # total for one day
 
 

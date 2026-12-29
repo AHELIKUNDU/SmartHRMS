@@ -41,6 +41,7 @@ export default function Orbit({ user }) {
   const [picked, setPicked] = useState("Auto");
   const [tabs, setTabs] = useState([]);
   const [message, setMessage] = useState("");
+  const [report, setReport] = useState([]);
 
   async function load() {
     try {
@@ -192,7 +193,35 @@ export default function Orbit({ user }) {
     </div>
   );
 
+  const rules = (
+    <div className={card}>
+      <h3 className="mb-2 font-semibold">Company rules</h3>
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li>Shift 10:00 AM to 6:00 PM. Arriving up to 15 minutes late is free 3 times a month.</li>
+        <li>Every 3rd late mark deducts half a day from casual leave, then earned leave, otherwise loss of pay.</li>
+        <li>More than 2 hours late without an approved meeting counts as a half-day.</li>
+        <li>Leaving more than 30 minutes early counts as a late mark.</li>
+        <li>Sandwich rule: weekends and holidays between two leave days are counted as leave.</li>
+      </ul>
+    </div>
+  );
+
+  const policyPage = home.has_profile && (
+    <>
+      {home.unpaid_days > 0 && <p className="font-semibold text-red-700">Loss of pay this year: {home.unpaid_days} day(s)</p>}
+      {table(["Date", "This month", "Deducted (days)"], home.marks.map((e) => [show(e.date), e.what, e.deduct || "–"]))}
+    </>
+  );
+
+  function openReport() {
+    setPage("Policy report");
+    api("/orbit/policy-report").then(setReport).catch((e) => setMessage(e.message));
+  }
+
   const pages = {
+    "Rules and late marks": <>{policyPage}{rules}</>,
+    "Policy report": table(["Employee", "Late marks", "Half-days", "Deducted", "Loss of pay"],
+      report.map((r) => [r.name, r.late_marks, r.half_days, r.deducted, r.unpaid])),
     Home: <>{actions}{home.has_profile && <BreakCard />}{balances}{holidays(upcoming.slice(0, 6))}</>,
     Attendance: <>{actions}<BreakCard />{table(["Date", "In", "Out", "Note"], sessions.map((s) => [
       new Date(s.clock_in).toLocaleDateString(), time(s.clock_in), s.clock_out ? time(s.clock_out) : "now", s.reason?.replaceAll("_", " ").toLowerCase()]))}</>,
@@ -202,7 +231,7 @@ export default function Orbit({ user }) {
     Actions: <>{actions}{home.has_profile && <BreakCard />}</>,
     Calendar: calendar(),
   };
-  const mine = home.has_profile ? ["Attendance", "Leave", "Effective hours", "Actions", "Calendar"] : ["Calendar"];
+  const mine = home.has_profile ? ["Attendance", "Leave", "Effective hours", "Actions", "Calendar", "Rules and late marks"] : ["Calendar", "Rules and late marks"];
   const item = (name, onClick) => (
     <button key={name} onClick={onClick} className={`rounded-lg px-3 py-2 text-left capitalize ${page === name ? "bg-white/25 font-semibold" : "hover:bg-white/10"}`}>{name}</button>
   );
@@ -214,6 +243,7 @@ export default function Orbit({ user }) {
         {item("Home", () => setPage("Home"))}
         <p className="mt-3 text-xs uppercase opacity-70">Me</p>
         {mine.map((n) => item(n, () => setPage(n)))}
+        {["super_admin", "hr_admin"].includes(user.role) && item("Policy report", openReport)}
         {(tabs.length > 0 || user.role !== "employee") && <p className="mt-3 text-xs uppercase opacity-70">Workspace</p>}
         {tabs.map((t) => item(t, () => goTo(t)))}
         {user.role !== "employee" && item("Admin and insights", () => setOpen(false))}
