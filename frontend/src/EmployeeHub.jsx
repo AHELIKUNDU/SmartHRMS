@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import BreakCard from "./BreakCard.jsx";
+import Timeline from "./Timeline.jsx";
 import Profile from "./Profile.jsx";
 import { api } from "./services/api";
 import "./orbit.css";
@@ -174,13 +174,14 @@ export default function EmployeeHub({ user }) {
     Home: (
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-12">{hero}</div>
+        <div className="lg:col-span-12"><Timeline sessions={sessions} now={now} /></div>
         <div className={`${card} lg:col-span-8`}><h3 className="mb-2 font-semibold">Leave balances</h3>{balances}{holidays(3)}</div>
         <div className="space-y-4 lg:col-span-4">{actions}{payslip}</div>
         <div className="lg:col-span-7">{calendar()}</div>
         <div className="lg:col-span-5">{notices}</div>
       </div>
     ),
-    "My Attendance": <div className="space-y-4">{hero}<BreakCard />{calendar()}</div>,
+    "My Attendance": <div className="space-y-4">{hero}<Timeline sessions={sessions} now={now} />{calendar()}</div>,
     Leaves: <div className={card}>{balances}<button onClick={() => goTo("leave")} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-white">Apply or check leave</button>{holidays(5)}</div>,
     "Payslips & Tax": <div className="space-y-4">{payslip}<div className={card}>Tax declarations are not available yet.</div></div>,
     "My Profile": <Profile />,
