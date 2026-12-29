@@ -14,3 +14,4 @@ from app.models.password_reset import PasswordReset
 
 from app.models.work_location import WorkLocation
 from app.models.employee_record import EmployeeRecord
+from app.models.hub import Announcement, WorkMode

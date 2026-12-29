@@ -231,7 +231,7 @@ export default function Orbit({ user }) {
     <div className={card}>
       <h3 className="mb-2 font-semibold">Company rules</h3>
       <ul className="list-disc space-y-1 pl-5 text-sm">
-        <li>Your assigned shift (10:00 AM to 6:00 PM unless HR changes it). Arriving up to 15 minutes late is free 3 times a month.</li>
+        <li>Your assigned shift (9:30 AM to 6:30 PM unless HR changes it). Arriving up to 15 minutes late is free 3 times a month.</li>
         <li>Every 3rd late mark deducts half a day from casual leave, then earned leave, otherwise loss of pay.</li>
         <li>More than 2 hours late without an approved meeting counts as a half-day.</li>
         <li>Leaving more than 30 minutes early counts as a late mark.</li>

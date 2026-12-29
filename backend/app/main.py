@@ -99,3 +99,8 @@ app.include_router(locations.router, prefix="/api/v1")
 from app.api.v1 import directory  # noqa: E402
 
 app.include_router(directory.router, prefix="/api/v1")
+
+
+from app.api.v1 import hub  # noqa: E402
+
+app.include_router(hub.router, prefix="/api/v1")

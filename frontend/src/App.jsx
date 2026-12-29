@@ -1,7 +1,8 @@
 import ColourPicker from "./ColourPicker.jsx";
 import Festival from "./Festival.jsx";
 import "./autoTheme.js";
-import Orbit from "./Orbit.jsx";
+import Announcements from "./Announcements.jsx";
+import Shell from "./Shell.jsx";
 import ForgotPassword from "./ForgotPassword.jsx";
 import Profile from "./Profile.jsx";
 import Insights from "./Insights.jsx";
@@ -78,7 +79,8 @@ export default function App() {
       </header>
       <ColourPicker />
       <Festival />
-      <Orbit user={user} />
+      <Shell user={user} />
+      {["super_admin", "hr_admin"].includes(user.role) && <Announcements />}
       <Profile />
       {["super_admin", "hr_admin"].includes(user.role) && <JobRoles />}
       {user.role !== "employee" && <Insights />}
