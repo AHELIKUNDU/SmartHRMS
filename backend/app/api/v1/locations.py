@@ -36,9 +36,10 @@ def profile(db, user):
 def create(data: LocationIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
     values = data.model_dump(exclude={"employee_id", "start_date", "end_date"})
     if user.role in ADMINS:
-        if not data.employee_id or not db.get(Employee, data.employee_id):
-            raise HTTPException(400, "Choose an employee")
-        item = WorkLocation(employee_id=data.employee_id, kind="OFFICE", radius_m=200,
+        owner = db.scalar(select(Employee.id).limit(1))
+        if not owner:
+            raise HTTPException(400, "Add an employee first")
+        item = WorkLocation(employee_id=owner, kind="OFFICE", radius_m=200,
                             status="APPROVED", **values)
     else:
         me = profile(db, user)
@@ -74,7 +75,9 @@ def listing(db: Session = Depends(get_db), user: User = Depends(current_user)):
               and user.role != Role.EMPLOYEE} for w, e in db.execute(query)]
     people = ([{"id": e.id, "name": e.full_name} for e in db.scalars(select(Employee))]
               if user.role in ADMINS else [])
-    return {"items": items, "people": people, "today": day_type(today())}
+    office = db.scalar(select(WorkLocation.name).where(WorkLocation.kind == "OFFICE")
+                       .order_by(WorkLocation.id.desc()).limit(1))
+    return {"items": items, "people": people, "today": day_type(today()), "office": office}
 
 
 @router.post("/{item_id}/decide")

@@ -1,4 +1,9 @@
 export async function api(path, options = {}) {
+  if (path === "/attendance/clock-in") {
+    const { coords } = await new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(
+      ok, () => fail(new Error("Allow location access to clock in")), { enableHighAccuracy: true, timeout: 15000 }));
+    options = { ...options, body: JSON.stringify({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy }) };
+  }
   const token = sessionStorage.getItem("token");
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   if (typeof options.body === "string") headers["Content-Type"] = "application/json";

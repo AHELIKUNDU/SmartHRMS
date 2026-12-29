@@ -24,8 +24,9 @@ def active_location(db, employee_id):
                                       WorkLocation.status == "APPROVED")
     home = db.scalar(mine.where(WorkLocation.kind == "WFH", WorkLocation.start_date <= today(),
                                 WorkLocation.end_date >= today()).limit(1))
-    return home or db.scalar(mine.where(WorkLocation.kind == "OFFICE")
-                             .order_by(WorkLocation.id.desc()).limit(1))
+    office = select(WorkLocation).where(WorkLocation.kind == "OFFICE",
+                                        WorkLocation.status == "APPROVED")
+    return home or db.scalar(office.order_by(WorkLocation.id.desc()).limit(1))
 
 
 def distance_m(a, b, c, d):
