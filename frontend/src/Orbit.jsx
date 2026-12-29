@@ -13,6 +13,27 @@ const THEMES = {
   Christmas: { match: /christmas/i, colors: ["#14532d", "#b91c1c"], icon: "🎄", greet: "Merry Christmas" },
 };
 
+const COLOURS = {
+  Indigo: ["#4338ca", "#7c3aed"],
+  Blue: ["#1d4ed8", "#0369a1"],
+  Teal: ["#0f766e", "#0e7490"],
+  Green: ["#15803d", "#047857"],
+  Red: ["#b91c1c", "#be123c"],
+  Orange: ["#c2410c", "#b45309"],
+  Pink: ["#be185d", "#a21caf"],
+  Purple: ["#7e22ce", "#5b21b6"],
+  Black: ["#0f172a", "#334155"],
+};
+
+const savedColour = () => {
+  try {
+    const value = localStorage.getItem("orbit-colour");
+    return COLOURS[value] ? value : "Auto";
+  } catch {
+    return "Auto";
+  }
+};
+
 // A holiday in HR's list themes the app from 5 days before until 2 days after
 function festival(holidays, today) {
   const near = holidays.find((h) => {
@@ -38,7 +59,7 @@ export default function Orbit({ user }) {
   const [hours, setHours] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [month, setMonth] = useState(new Date());
-  const [picked, setPicked] = useState("Auto");
+  const [picked, setPicked] = useState(savedColour);
   const [tabs, setTabs] = useState([]);
   const [message, setMessage] = useState("");
   const [report, setReport] = useState([]);
@@ -74,7 +95,9 @@ export default function Orbit({ user }) {
 
   if (!home) return <div className="fixed inset-0 z-50 bg-slate-100 p-8">{message || "Loading your orbit…"}</div>;
 
-  const theme = THEMES[picked === "Auto" ? festival(home.holidays, home.today) : picked];
+  const seasonal = THEMES[festival(home.holidays, home.today)];
+  // a chosen colour replaces the colours only; the festival greeting stays
+  const theme = picked === "Auto" ? seasonal : { ...seasonal, colors: COLOURS[picked] };
   const gradient = `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[1]})`;
   const action = { background: theme.colors[0] };
   const clockedIn = hours?.clocked_in;
@@ -247,9 +270,13 @@ export default function Orbit({ user }) {
         {(tabs.length > 0 || user.role !== "employee") && <p className="mt-3 text-xs uppercase opacity-70">Workspace</p>}
         {tabs.map((t) => item(t, () => goTo(t)))}
         {user.role !== "employee" && item("Admin and insights", () => setOpen(false))}
-        <label className="mt-4 text-xs">Theme
-          <select value={picked} onChange={(e) => setPicked(e.target.value)} className="mt-1 w-full rounded bg-white p-1 text-slate-900">
-            {["Auto", ...Object.keys(THEMES)].map((t) => <option key={t}>{t}</option>)}
+        <label className="mt-4 text-xs">Colour
+          <select value={picked} onChange={(e) => {
+            setPicked(e.target.value);
+            try { localStorage.setItem("orbit-colour", e.target.value); } catch { /* not saved */ }
+          }} className="mt-1 w-full rounded bg-white p-1 text-slate-900">
+            <option value="Auto">Auto (festival)</option>
+            {Object.keys(COLOURS).map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         {item("Log out", () => { sessionStorage.removeItem("token"); window.location.reload(); })}
