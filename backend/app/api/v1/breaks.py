@@ -7,11 +7,10 @@ from sqlalchemy.orm import Session
 from app.api.v1.attendance import my_employee
 from app.database.connection import get_db
 from app.models import ApprovedTime, AttendanceSession, AuditLog, Employee
+from app.models.employee_record import shift_for
 
 router = APIRouter(prefix="/breaks", tags=["breaks"])
 IST = timezone(timedelta(hours=5, minutes=30))
-SHIFT_START = time(10, 0)
-SHIFT_END = time(18, 0)
 LATE_GRACE_MINUTES = 15
 BREAK_MINUTES = 60  # total for one day
 
@@ -19,8 +18,9 @@ BREAK_MINUTES = 60  # total for one day
 def today_data(db: Session, employee: Employee):
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).date()
-    start = datetime.combine(today, SHIFT_START, IST)
-    end = datetime.combine(today, SHIFT_END, IST)
+    _, shift_start, shift_end = shift_for(db, employee.id)
+    start = datetime.combine(today, shift_start, IST)
+    end = datetime.combine(today, shift_end, IST)
     midnight = datetime.combine(today, time.min, IST)
     sessions = db.scalars(select(AttendanceSession).where(
         AttendanceSession.employee_id == employee.id,
@@ -45,7 +45,7 @@ def status(db: Session, employee: Employee):
     late = int((first - start).total_seconds() // 60) if first else 0
     finished = last or (now if running else None)
     return {
-        "shift": f"{SHIFT_START:%I:%M %p} - {SHIFT_END:%I:%M %p}",
+        "shift": f"{start:%I:%M %p} - {end:%I:%M %p}",
         "clocked_in": running is not None,
         "on_break": active is not None,
         "break_ends": active.end_time if active else None,

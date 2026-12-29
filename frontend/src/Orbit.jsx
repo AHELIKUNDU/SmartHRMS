@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./services/api";
 import BreakCard from "./BreakCard.jsx";
 import Console from "./Console.jsx";
+import Directory from "./Directory.jsx";
 import "./orbit.css";
 
 const THEMES = {
@@ -230,7 +231,7 @@ export default function Orbit({ user }) {
     <div className={card}>
       <h3 className="mb-2 font-semibold">Company rules</h3>
       <ul className="list-disc space-y-1 pl-5 text-sm">
-        <li>Shift 10:00 AM to 6:00 PM. Arriving up to 15 minutes late is free 3 times a month.</li>
+        <li>Your assigned shift (10:00 AM to 6:00 PM unless HR changes it). Arriving up to 15 minutes late is free 3 times a month.</li>
         <li>Every 3rd late mark deducts half a day from casual leave, then earned leave, otherwise loss of pay.</li>
         <li>More than 2 hours late without an approved meeting counts as a half-day.</li>
         <li>Leaving more than 30 minutes early counts as a late mark.</li>
@@ -253,6 +254,7 @@ export default function Orbit({ user }) {
 
   const pages = {
     "Rules and late marks": <>{policyPage}{rules}</>,
+    Directory: <Directory />,
     "Policy report": table(["Employee", "Late marks", "Half-days", "Deducted", "Loss of pay"],
       report.map((r) => [r.name, r.late_marks, r.half_days, r.deducted, r.unpaid])),
     Home: isAdmin ? <><Console onApprovals={() => goTo("requests")} />{holidays(upcoming.slice(0, 6))}</>
@@ -277,6 +279,7 @@ export default function Orbit({ user }) {
         {item("Home", () => setPage("Home"))}
         <p className="mt-3 text-xs uppercase opacity-70">Me</p>
         {mine.map((n) => item(n, () => setPage(n)))}
+        {isAdmin && item("Directory", () => setPage("Directory"))}
         {["super_admin", "hr_admin"].includes(user.role) && item("Policy report", openReport)}
         {(tabs.length > 0 || user.role !== "employee") && <p className="mt-3 text-xs uppercase opacity-70">Workspace</p>}
         {tabs.map((t) => item(t, () => goTo(t)))}

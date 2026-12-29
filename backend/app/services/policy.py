@@ -4,6 +4,8 @@ from datetime import date, datetime, time, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 POLICY_START = date(2026, 12, 29)  # attendance before this date is not penalised
 SHIFT_START, SHIFT_END = time(10, 0), time(18, 0)
+SHIFTS = {"General": (SHIFT_START, SHIFT_END), "Morning": (time(7, 0), time(15, 0)),
+          "Afternoon": (time(13, 0), time(21, 0))}  # no overnight shifts
 GRACE_MINUTES = 15
 FREE_GRACE_PER_MONTH = 3
 MARKS_PER_DEDUCTION = 3  # every 3rd late mark costs half a day
@@ -32,7 +34,7 @@ def charged_leave(leave, holidays) -> dict:
     return charged
 
 
-def attendance_marks(days, today) -> list:
+def attendance_marks(days, today, shift_start=SHIFT_START, shift_end=SHIFT_END) -> list:
     """days: dicts with date, first_in, last_out, late_notice, early_notice (working days only)."""
     events, grace, marks, month = [], 0, 0, None
 
@@ -48,7 +50,7 @@ def attendance_marks(days, today) -> list:
         day = d["date"]
         if (day.year, day.month) != month:
             month, grace, marks = (day.year, day.month), 0, 0
-        start = datetime.combine(day, SHIFT_START, IST)
+        start = datetime.combine(day, shift_start, IST)
         late = int((d["first_in"] - start).total_seconds() // 60)
         if late > 0 and not d["late_notice"]:
             if late > SEVERE_LATE_MINUTES:
@@ -59,7 +61,7 @@ def attendance_marks(days, today) -> list:
             else:
                 late_mark(day, f"{late} min late")
         if day < today and d["last_out"] and not d["early_notice"]:
-            early = int((datetime.combine(day, SHIFT_END, IST) - d["last_out"]).total_seconds() // 60)
+            early = int((datetime.combine(day, shift_end, IST) - d["last_out"]).total_seconds() // 60)
             if early > EARLY_EXIT_MINUTES:
                 late_mark(day, f"Left {early} min early")
     return events

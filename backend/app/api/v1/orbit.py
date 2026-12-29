@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.permissions import current_user, require_roles
 from app.database.connection import get_db
 from app.models import ApprovedTime, AttendanceSession, AuditLog, Employee, Role, User
+from app.models.employee_record import shift_for
 from app.services import policy
 
 router = APIRouter(prefix="/orbit", tags=["orbit"])
@@ -78,7 +79,7 @@ def attendance_days(db, employee_id, today, holidays, on_leave) -> list:
         if policy.is_off(day, holidays) or day in on_leave or day > today:
             continue
         last = None if any(s.clock_out is None for s in mine) else max(s.clock_out for s in mine)
-        start = datetime.combine(day, policy.SHIFT_START, policy.IST)
+        start = datetime.combine(day, shift_for(db, employee_id)[1], policy.IST)
         days.append({"date": day, "first_in": mine[0].clock_in, "last_out": last,
                      "late_notice": noticed(start), "early_notice": bool(last) and noticed(last)})
     return days
@@ -88,8 +89,9 @@ def account(db, meta, employee, today, holidays):
     """Leave balances after the sandwich rule and late-coming deductions."""
     kinds = allowance()
     charged = policy.charged_leave(approved_leave(db, meta, employee.id, kinds), holidays)
+    _, shift_start, shift_end = shift_for(db, employee.id)
     marks = policy.attendance_marks(
-        attendance_days(db, employee.id, today, holidays, charged), today)
+        attendance_days(db, employee.id, today, holidays, charged), today, shift_start, shift_end)
     used = dict.fromkeys(kinds, 0.0)
     for day, kind in charged.items():
         if day.year == today.year:
@@ -166,8 +168,11 @@ def overview(db: Session = Depends(get_db),
     first = {}
     for s in sessions:
         first.setdefault(s.employee_id, s.clock_in)
-    limit = datetime.combine(today, policy.SHIFT_START, policy.IST) + timedelta(minutes=policy.GRACE_MINUTES)
-    late = [i for i, when in first.items() if when > limit and not policy.is_off(today, off)]
+    def limit(i):
+        start = datetime.combine(today, shift_for(db, i)[1], policy.IST)
+        return start + timedelta(minutes=policy.GRACE_MINUTES)
+
+    late = [i for i, when in first.items() if when > limit(i) and not policy.is_off(today, off)]
     on_leave = [i for i in names if any(
         start <= today <= end for _, start, end in approved_leave(db, meta, i, kinds))]
 
