@@ -1,0 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+body { font-family: Inter, "Segoe UI", system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+.orbit .shadow-sm, .orbit .shadow { box-shadow: none; }
+.orbit td, .orbit .tabular-nums, .orbit .num { font-family: "JetBrains Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }

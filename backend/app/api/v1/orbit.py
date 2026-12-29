@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import current_user, require_roles
 from app.database.connection import get_db
-from app.models import ApprovedTime, AttendanceSession, Employee, Role, User
+from app.models import ApprovedTime, AttendanceSession, AuditLog, Employee, Role, User
 from app.services import policy
 
 router = APIRouter(prefix="/orbit", tags=["orbit"])
@@ -147,3 +147,49 @@ def policy_report(db: Session = Depends(get_db),
                        "half_days": sum(e["what"].startswith("Half-day") for e in marks),
                        "deducted": sum(e["deduct"] for e in marks), "unpaid": unpaid})
     return sorted(report, key=lambda r: -r["deducted"])
+
+
+@router.get("/overview")
+def overview(db: Session = Depends(get_db),
+             user: User = Depends(require_roles(Role.SUPER_ADMIN, Role.HR_ADMIN))):
+    meta, today, holidays = context(db)
+    off = {h["date"] for h in holidays}
+    kinds = allowance()
+    people = db.execute(select(Employee, User).join(User, User.id == Employee.user_id)
+                        .where(User.is_active)).all()
+    names = {e.id: display_name(e, u) for e, u in people}
+    midnight = datetime.combine(today, datetime.min.time(), policy.IST).astimezone(timezone.utc)
+    sessions = db.scalars(select(AttendanceSession)
+                          .where(AttendanceSession.employee_id.in_(list(names)),
+                                 AttendanceSession.clock_in >= midnight)
+                          .order_by(AttendanceSession.clock_in)).all()
+    first = {}
+    for s in sessions:
+        first.setdefault(s.employee_id, s.clock_in)
+    limit = datetime.combine(today, policy.SHIFT_START, policy.IST) + timedelta(minutes=policy.GRACE_MINUTES)
+    late = [i for i, when in first.items() if when > limit and not policy.is_off(today, off)]
+    on_leave = [i for i in names if any(
+        start <= today <= end for _, start, end in approved_leave(db, meta, i, kinds))]
+
+    pending = 0
+    for table in meta.tables.values():
+        if ("request" in table.name or "leave" in table.name) and "status" in table.c:
+            for value in db.scalars(select(table.c.status)):
+                pending += str(getattr(value, "value", value)).upper() == "PENDING"
+
+    stale = db.scalars(select(AttendanceSession).where(
+        AttendanceSession.employee_id.in_(list(names)),
+        AttendanceSession.clock_out.is_(None), AttendanceSession.clock_in < midnight)).all()
+    alerts = [{"level": "rose", "text": f"{names[s.employee_id]}: missed clock-out on "
+               f"{s.clock_in.astimezone(policy.IST):%d %b}"} for s in stale]
+    alerts += [{"level": "amber", "text": f"{names[i]}: late today"} for i in late]
+    alerts += [{"level": "amber", "text": f"{names[e.id]}: no manager assigned"}
+               for e, u in people if u.role == Role.EMPLOYEE and not e.manager_id]
+
+    audit = db.execute(select(AuditLog, User.email).join(User, User.id == AuditLog.user_id)
+                       .order_by(AuditLog.id.desc()).limit(25)).all()
+    absent = 0 if policy.is_off(today, off) else len(set(names) - set(first) - set(on_leave))
+    return {"headcount": len(names), "present": len(first), "late": len(late),
+            "on_leave": len(on_leave), "not_in": absent, "pending": pending, "alerts": alerts,
+            "audit": [{"id": a.id, "who": email, "action": a.action, "at": a.timestamp}
+                      for a, email in audit]}

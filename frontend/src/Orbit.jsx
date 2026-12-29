@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "./services/api";
 import BreakCard from "./BreakCard.jsx";
+import Console from "./Console.jsx";
+import "./orbit.css";
 
 const THEMES = {
   Default: { match: null, colors: ["#4338ca", "#7c3aed"], icon: "🪐", greet: "Have a great day" },
@@ -14,6 +16,7 @@ const THEMES = {
 };
 
 const COLOURS = {
+  Slate: ["#0f172a", "#0f172a"],
   Indigo: ["#4338ca", "#7c3aed"],
   Blue: ["#1d4ed8", "#0369a1"],
   Teal: ["#0f766e", "#0e7490"],
@@ -28,9 +31,9 @@ const COLOURS = {
 const savedColour = () => {
   try {
     const value = localStorage.getItem("orbit-colour");
-    return COLOURS[value] ? value : "Auto";
+    return COLOURS[value] || value === "Auto" ? value : "Slate";
   } catch {
-    return "Auto";
+    return "Slate";
   }
 };
 
@@ -99,7 +102,8 @@ export default function Orbit({ user }) {
   // a chosen colour replaces the colours only; the festival greeting stays
   const theme = picked === "Auto" ? seasonal : { ...seasonal, colors: COLOURS[picked] };
   const gradient = `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[1]})`;
-  const action = { background: theme.colors[0] };
+  const action = { background: picked === "Slate" ? "#4f46e5" : theme.colors[0] };
+  const isAdmin = ["super_admin", "hr_admin"].includes(user.role);
   const clockedIn = hours?.clocked_in;
   const today = hours?.days.at(-1);
   const upcoming = home.holidays.filter((h) => h.date >= home.today);
@@ -193,17 +197,23 @@ export default function Orbit({ user }) {
           {Array.from({ length: count }, (_, i) => {
             const id = key(new Date(year, m, i + 1));
             const holiday = home.holidays.find((h) => h.date === id);
-            const colour = holiday ? "bg-amber-200" : home.leave_days.includes(id) ? "bg-rose-200"
-              : worked.has(id) ? "bg-green-200" : "bg-slate-50";
+            const late = home.marks?.some((e) => e.date === id);
+            const weekend = [0, 6].includes(new Date(year, m, i + 1).getDay());
+            const firstSeen = sessions.length ? key(new Date(sessions.at(-1).clock_in)) : home.today;
+            const onLeave = home.leave_days.includes(id);
+            const absent = home.has_profile && !holiday && !onLeave && !weekend && !worked.has(id) && id >= firstSeen && id < home.today;
+            const colour = holiday || onLeave ? "bg-sky-200" : late ? "bg-amber-200"
+              : worked.has(id) ? "bg-emerald-200" : absent ? "bg-rose-200" : "bg-slate-50";
             return (
-              <div key={id} title={holiday?.name} className={`min-h-14 rounded-lg p-1 ${colour} ${id === home.today ? "ring-2 ring-indigo-600" : ""}`}>
+              <div key={id} title={late || absent ? "Click to request a correction" : holiday?.name}
+                onClick={late || absent ? () => goTo("requests") : undefined} className={`min-h-14 rounded-lg p-1 ${colour} ${id === home.today ? "ring-2 ring-indigo-600" : ""}`}>
                 {i + 1}
                 {holiday && <p className="truncate text-xs">{holiday.name}</p>}
               </div>
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-slate-500">Green: worked · Red: approved leave · Yellow: holiday</p>
+        <p className="mt-3 text-xs text-slate-500">Green: present · Amber: late or early exit · Red: absent · Blue: leave or holiday. Click an amber or red day to request a correction.</p>
       </div>
     );
   }
@@ -245,7 +255,8 @@ export default function Orbit({ user }) {
     "Rules and late marks": <>{policyPage}{rules}</>,
     "Policy report": table(["Employee", "Late marks", "Half-days", "Deducted", "Loss of pay"],
       report.map((r) => [r.name, r.late_marks, r.half_days, r.deducted, r.unpaid])),
-    Home: <>{actions}{home.has_profile && <BreakCard />}{balances}{holidays(upcoming.slice(0, 6))}</>,
+    Home: isAdmin ? <><Console onApprovals={() => goTo("requests")} />{holidays(upcoming.slice(0, 6))}</>
+      : <>{actions}{home.has_profile && <BreakCard />}{balances}{holidays(upcoming.slice(0, 6))}</>,
     Attendance: <>{actions}<BreakCard />{table(["Date", "In", "Out", "Note"], sessions.map((s) => [
       new Date(s.clock_in).toLocaleDateString(), time(s.clock_in), s.clock_out ? time(s.clock_out) : "now", s.reason?.replaceAll("_", " ").toLowerCase()]))}</>,
     Leave: <>{balances}<div><Button onClick={() => goTo("leave")}>Apply or check leave</Button></div>{holidays(home.holidays)}</>,
@@ -260,7 +271,7 @@ export default function Orbit({ user }) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-100 md:flex-row md:overflow-hidden">
+    <div className="orbit fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-50 md:flex-row md:overflow-hidden">
       <aside style={{ background: gradient }} className="flex shrink-0 flex-col gap-1 p-4 text-white md:w-56 md:overflow-y-auto">
         <h1 className="mb-3 text-xl font-bold">{theme.icon} My Orbit</h1>
         {item("Home", () => setPage("Home"))}
