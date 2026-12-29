@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.permissions import current_user
@@ -66,13 +66,11 @@ def listing(db: Session = Depends(get_db), user: User = Depends(current_user)):
              .order_by(WorkLocation.id.desc()).limit(100))
     if user.role not in ADMINS:
         visible = Employee.id == (me.id if me else 0)
-        if me and user.role == Role.MANAGER:
-            visible = or_(visible, Employee.manager_id == me.id)
         query = query.where(visible)
     items = [{"id": w.id, "who": e.full_name, "kind": w.kind, "name": w.name,
               "start": w.start_date, "end": w.end_date, "status": w.status,
               "can_decide": w.status == "PENDING" and e.user_id != user.id
-              and user.role != Role.EMPLOYEE} for w, e in db.execute(query)]
+              and user.role in ADMINS} for w, e in db.execute(query)]
     people = ([{"id": e.id, "name": e.full_name} for e in db.scalars(select(Employee))]
               if user.role in ADMINS else [])
     office = db.scalar(select(WorkLocation.name).where(WorkLocation.kind == "OFFICE")
@@ -87,9 +85,7 @@ def decide(item_id: int, data: Decision, db: Session = Depends(get_db),
     if not item or item.status != "PENDING":
         raise HTTPException(409, "No pending request")
     employee = db.get(Employee, item.employee_id)
-    me = profile(db, user)
-    is_manager = user.role == Role.MANAGER and me and employee.manager_id == me.id
-    if employee.user_id == user.id or not (user.role in ADMINS or is_manager):
+    if employee.user_id == user.id or user.role not in ADMINS:
         raise HTTPException(403, "You cannot decide this request")
     item.status = "APPROVED" if data.approve else "REJECTED"
     db.commit()

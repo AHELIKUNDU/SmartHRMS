@@ -28,7 +28,7 @@ export default function Announcements() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-2 px-6 pt-4">
-      <h2 className="text-xl font-semibold">HR announcements</h2>
+      <h2 className="text-xl font-semibold">General announcements</h2>
       <form onSubmit={publish} className="space-y-2">
         <input className={input} name="title" placeholder="Title" required minLength={3} maxLength={120} />
         <textarea className={input} name="body" placeholder="Message" required minLength={3} maxLength={1000} />
