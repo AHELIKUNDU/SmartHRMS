@@ -21,6 +21,7 @@ export default function EmployeeHub({ user }) {
   const [sessions, setSessions] = useState([]);
   const [now, setNow] = useState(new Date());
   const [bell, setBell] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [message, setMessage] = useState("");
 
   async function load() {
@@ -88,7 +89,7 @@ export default function EmployeeHub({ user }) {
           </select>
         </label>
       </div>
-      <button onClick={punch} className={`rounded-xl px-10 py-4 text-lg font-bold text-white ${running ? "bg-rose-500" : "bg-emerald-600"}`}>
+      <button onClick={punch} className={`fixed inset-x-4 bottom-4 z-10 md:static rounded-xl px-10 py-4 text-lg font-bold text-white ${running ? "bg-rose-500" : "bg-emerald-600"}`}>
         {running ? "CLOCK OUT" : "CLOCK IN"}
       </button>
     </div>
@@ -172,13 +173,13 @@ export default function EmployeeHub({ user }) {
 
   const pages = {
     Home: (
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-12">{hero}</div>
-        <div className="lg:col-span-12"><Timeline sessions={sessions} now={now} /></div>
-        <div className={`${card} lg:col-span-8`}><h3 className="mb-2 font-semibold">Leave balances</h3>{balances}{holidays(3)}</div>
-        <div className="space-y-4 lg:col-span-4">{actions}{payslip}</div>
-        <div className="lg:col-span-7">{calendar()}</div>
-        <div className="lg:col-span-5">{notices}</div>
+      <div className="grid gap-4 xl:grid-cols-12">
+        <div className="xl:col-span-12">{hero}</div>
+        <div className="xl:col-span-12"><Timeline sessions={sessions} now={now} /></div>
+        <div className={`${card} xl:col-span-8`}><h3 className="mb-2 font-semibold">Leave balances</h3>{balances}{holidays(3)}</div>
+        <div className="space-y-4 xl:col-span-4">{actions}{payslip}</div>
+        <div className="xl:col-span-7">{calendar()}</div>
+        <div className="xl:col-span-5">{notices}</div>
       </div>
     ),
     "My Attendance": <div className="space-y-4">{hero}<Timeline sessions={sessions} now={now} />{calendar()}</div>,
@@ -189,25 +190,29 @@ export default function EmployeeHub({ user }) {
   };
 
   return (
-    <div className="orbit fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-50 md:flex-row md:overflow-hidden">
-      <aside className="flex shrink-0 flex-wrap gap-1 border-slate-200 bg-white p-3 md:flex-col md:flex-nowrap md:border-r" style={{ flexBasis: 220 }}>
-        <p className="w-full py-2 text-lg font-bold text-indigo-600">🪐 My Orbit</p>
-        {NAV.map((n) => (
-          <button key={n} onClick={() => { setPage(n); setMessage(""); }} className={`rounded-lg px-3 py-2 text-left ${page === n ? "bg-indigo-600 font-semibold text-white" : "hover:bg-slate-100"}`}>{n}</button>
+    <div className="orbit fixed inset-0 z-50 flex overflow-hidden bg-slate-50">
+      {menu && <button aria-label="Close menu" onClick={() => setMenu(false)} className="fixed inset-0 z-20 bg-black/40 md:hidden" />}
+      <aside className={`${menu ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col gap-1 overflow-y-auto border-r border-slate-200 bg-white p-3 md:static md:flex md:w-16 md:px-2 xl:w-[220px] xl:px-3`}>
+        <p className="py-2 text-lg font-bold text-indigo-600">🪐 <span className="md:hidden xl:inline">My Orbit</span></p>
+        {NAV.map((n, i) => (
+          <button key={n} title={n} aria-label={n} onClick={() => { setPage(n); setMessage(""); setMenu(false); }} className={`rounded-lg px-3 py-2 text-left ${page === n ? "bg-indigo-600 font-semibold text-white" : "hover:bg-slate-100"}`}>
+            {["🏠", "🕘", "🌴", "🧾", "👤", "👥"][i]} <span className="md:hidden xl:inline">{n}</span>
+          </button>
         ))}
-        {user.role === "manager" && <button onClick={() => goTo("requests")} className="rounded-lg px-3 py-2 text-left hover:bg-slate-100">Team approvals</button>}
-        <button onClick={() => { sessionStorage.removeItem("token"); window.location.reload(); }} className="rounded-lg px-3 py-2 text-left text-rose-600">Log out</button>
+        {user.role === "manager" && <button title="Team approvals" aria-label="Team approvals" onClick={() => { setMenu(false); goTo("requests"); }} className="rounded-lg px-3 py-2 text-left hover:bg-slate-100">✅ <span className="md:hidden xl:inline">Team approvals</span></button>}
+        <button title="Log out" aria-label="Log out" onClick={() => { sessionStorage.removeItem("token"); window.location.reload(); }} className="rounded-lg px-3 py-2 text-left text-rose-600">🚪 <span className="md:hidden xl:inline">Log out</span></button>
       </aside>
-      <div className="flex-1 md:overflow-y-auto">
+      <div className="min-w-0 flex-1 overflow-y-auto">
         <div className="sticky top-0 z-10 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4">
-          <p className="truncate"><b>{greeting}, {home.name.split(" ")[0]}</b> · {day(home.today)} · Shift: <span className="num">{shift.shift}</span></p>
+          <button aria-label="Open menu" onClick={() => setMenu(true)} className="text-2xl md:hidden">☰</button>
+          <p className="mr-auto min-w-0 truncate"><b>{greeting}, {home.name.split(" ")[0]}</b> · {day(home.today)} · Shift: <span className="num">{shift.shift}</span></p>
           <div className="flex items-center gap-3">
             <button onClick={() => setBell(!bell)} aria-label="Announcements">🔔 {hub.announcements.length || ""}</button>
             <button onClick={() => setPage("My Profile")} aria-label="My profile" className="h-9 w-9 rounded-full bg-indigo-600 font-bold text-white">{home.name[0].toUpperCase()}</button>
           </div>
         </div>
         {bell && <div className="px-4 pt-3">{notices}</div>}
-        <main className="p-4">
+        <main className="p-4 pb-24 md:pb-4">
           {message && <p role="alert" className="mb-2 text-rose-700">{message}</p>}
           {pages[page]}
         </main>
