@@ -1,90 +1,60 @@
+:root {
+  --accent: #4f46e5;
+  --page-light: #f8fafc;
+  --page-dark: #090d16;
+}
+
 body {
-  background: #f8fafc;
+  background: var(--page-light);
   color: #0f172a;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-header.legacy-header {
-  background: var(--accent, #1e293b);
-  color: #fff;
-  align-items: center;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+.accent-bg {
+  background-color: var(--accent) !important;
+  color: #ffffff !important;
 }
 
-header.legacy-header button {
-  color: #fff !important;
-  border: 1px solid #64748b;
-  border-radius: 8px;
-  padding: 4px 14px;
+.accent-text {
+  color: var(--accent) !important;
 }
 
-nav {
-  flex-wrap: wrap;
-  justify-content: center;
+.accent-border {
+  border-color: var(--accent) !important;
 }
 
-nav button {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  padding: 6px 18px;
-  text-transform: capitalize;
+.accent-soft {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  color: var(--accent) !important;
 }
 
-nav button:hover,
-nav button:focus-visible {
-  background: var(--accent, #4f46e5);
-  color: #fff;
+html[data-density="compact"] .orbit td,
+html[data-density="compact"] .orbit th {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
 }
 
-input,
-select {
-  background: #fff;
-}
-
-input:focus,
-select:focus,
-button:focus-visible {
-  outline: 2px solid var(--accent, #4f46e5);
-  outline-offset: 1px;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-/* Adaptable Dark Mode */
 html.dark {
   color-scheme: dark;
 }
 
 html.dark body {
-  background: color-mix(in srgb, var(--accent, #4f46e5) 12%, #090d16);
+  background: var(--page-dark);
   color: #f1f5f9;
 }
 
+html.dark .orbit-shell-bg,
 html.dark .bg-slate-50 {
-  background-color: #0b1120 !important;
+  background-color: var(--page-dark) !important;
 }
 
 html.dark .bg-white,
 html.dark input,
 html.dark select,
-html.dark textarea,
-html.dark nav button {
+html.dark textarea {
   background-color: #111827 !important;
   color: #f1f5f9 !important;
   border-color: #1f2937 !important;
-}
-
-html.dark nav button:hover,
-html.dark nav button:focus-visible {
-  background-color: var(--accent, #4f46e5) !important;
-  color: #fff !important;
 }
 
 html.dark .bg-slate-100 {
@@ -102,9 +72,9 @@ html.dark .text-slate-700 {
   color: #94a3b8 !important;
 }
 
-html.dark .text-blue-700,
-html.dark .text-indigo-600 {
-  color: color-mix(in srgb, var(--accent, #6366f1) 55%, white) !important;
+html.dark .accent-soft {
+  background-color: color-mix(in srgb, var(--accent) 22%, #111827) !important;
+  color: color-mix(in srgb, var(--accent) 60%, white) !important;
 }
 
 html.dark .border-slate-200,
@@ -114,16 +84,14 @@ html.dark .divide-slate-100 > * {
   border-color: #1f2937 !important;
 }
 
-/* Light-mode subtle accent tint */
-html:not(.dark) body {
-  background: color-mix(in srgb, var(--accent, #4f46e5) 6%, #f8fafc);
+html:not(.dark) .orbit-shell-bg {
+  background-color: var(--page-light) !important;
 }
 
-.bg-blue-700,
-.hover\:bg-blue-800:hover {
-  background-color: var(--accent, #4f46e5) !important;
+button {
+  cursor: pointer;
 }
 
-.text-blue-700 {
-  color: var(--accent, #4f46e5);
+button:disabled {
+  cursor: not-allowed;
 }
