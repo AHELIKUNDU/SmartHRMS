@@ -1,4 +1,18 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
-body { font-family: Inter, "Segoe UI", system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
-.orbit .shadow-sm, .orbit .shadow { box-shadow: none; }
-.orbit td, .orbit .tabular-nums, .orbit .num { font-family: "JetBrains Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+@import url("https://googleapis.com");
+
+body {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.orbit .shadow-sm,
+.orbit .shadow {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.orbit td,
+.orbit .tabular-nums,
+.orbit .num,
+.font-mono {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}

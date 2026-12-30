@@ -1,33 +1,129 @@
-body { background: #f4f6fb; color: #0f172a; font-family: "Segoe UI", system-ui, sans-serif; }
-header { background: #1e293b; color: #fff; align-items: center; box-shadow: 0 2px 8px rgb(0 0 0 / .15); }
-header button { color: #fff !important; border: 1px solid #64748b; border-radius: 8px; padding: 4px 14px; }
-nav { flex-wrap: wrap; justify-content: center; }
-nav button { background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 6px 18px; text-transform: capitalize; }
-nav button:hover, nav button:focus-visible { background: #2563eb; color: #fff; }
-input, select { background: #fff; }
-input:focus, select:focus, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
 
-/* Arial and auto dark mode */
-body, button, input, select, textarea { font-family: Arial, Helvetica, sans-serif !important; }
-html.dark { color-scheme: dark; }
-html.dark body { background: #0f172a; color: #e2e8f0; }
-html.dark .bg-white, html.dark input, html.dark select, html.dark textarea, html.dark nav button { background: #1e293b; color: #e2e8f0; border-color: #334155; }
-html.dark nav button:hover, html.dark nav button:focus-visible { background: #2563eb; }
-html.dark .bg-slate-100 { background: #334155; }
-html.dark .text-slate-500, html.dark .text-slate-700 { color: #cbd5e1; }
-html.dark .text-blue-700 { color: #93c5fd; }
-html.dark .border-slate-200, html.dark .divide-slate-200 > * { border-color: #334155; }
-/* season background and portal colour */
-html body { background: var(--page-light, #f4f6fb); }
-html.dark body { background: var(--page-dark, #0f172a); }
-header { background: var(--accent); }
-.bg-blue-700, .hover\:bg-blue-800:hover { background-color: var(--accent) !important; }
-.text-blue-700 { color: var(--accent); }
-html.dark .text-blue-700 { color: color-mix(in srgb, var(--accent) 45%, white); }
-nav button:hover, nav button:focus-visible, html.dark nav button:hover, html.dark nav button:focus-visible { background: var(--accent); color: #fff; }
-input:focus, select:focus, button:focus-visible { outline-color: var(--accent); }
-/* colour-only theme */
-html body { background: color-mix(in srgb, var(--accent, #1d4ed8) 10%, white); }
-html.dark body { background: color-mix(in srgb, var(--accent, #1d4ed8) 18%, #0f172a); }
+header.legacy-header {
+  background: var(--accent, #1e293b);
+  color: #fff;
+  align-items: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+
+header.legacy-header button {
+  color: #fff !important;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  padding: 4px 14px;
+}
+
+nav {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+nav button {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 6px 18px;
+  text-transform: capitalize;
+}
+
+nav button:hover,
+nav button:focus-visible {
+  background: var(--accent, #4f46e5);
+  color: #fff;
+}
+
+input,
+select {
+  background: #fff;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--accent, #4f46e5);
+  outline-offset: 1px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Adaptable Dark Mode */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: color-mix(in srgb, var(--accent, #4f46e5) 12%, #090d16);
+  color: #f1f5f9;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #0b1120 !important;
+}
+
+html.dark .bg-white,
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark nav button {
+  background-color: #111827 !important;
+  color: #f1f5f9 !important;
+  border-color: #1f2937 !important;
+}
+
+html.dark nav button:hover,
+html.dark nav button:focus-visible {
+  background-color: var(--accent, #4f46e5) !important;
+  color: #fff !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-700 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-blue-700,
+html.dark .text-indigo-600 {
+  color: color-mix(in srgb, var(--accent, #6366f1) 55%, white) !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-100,
+html.dark .divide-slate-200 > *,
+html.dark .divide-slate-100 > * {
+  border-color: #1f2937 !important;
+}
+
+/* Light-mode subtle accent tint */
+html:not(.dark) body {
+  background: color-mix(in srgb, var(--accent, #4f46e5) 6%, #f8fafc);
+}
+
+.bg-blue-700,
+.hover\:bg-blue-800:hover {
+  background-color: var(--accent, #4f46e5) !important;
+}
+
+.text-blue-700 {
+  color: var(--accent, #4f46e5);
+}

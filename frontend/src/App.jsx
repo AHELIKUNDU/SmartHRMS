@@ -54,27 +54,32 @@ export default function App() {
   if (!user)
     return (
       <>
-      <form onSubmit={login} className="mx-auto max-w-sm space-y-3 p-6">
-        <h1 className="text-2xl font-semibold">Log in to SmartHRMS</h1>
-        <input className={input} name="username" type="email" aria-label="Email" placeholder="Email" required />
-        <input className={input} name="password" type="password" aria-label="Password" placeholder="Password" required />
-        <button className="w-full rounded bg-blue-700 py-2 text-white">Log in</button>
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-      </form>
-      <ForgotPassword />
+        <form onSubmit={login} className="mx-auto max-w-sm space-y-3 p-6">
+          <h1 className="text-2xl font-semibold">Log in to SmartHRMS</h1>
+          <input className={input} name="username" type="email" aria-label="Email" placeholder="Email" required />
+          <input className={input} name="password" type="password" aria-label="Password" placeholder="Password" required />
+          <button className="w-full rounded bg-blue-700 py-2 text-white">Log in</button>
+          {error && <p role="alert" className="text-red-700">{error}</p>}
+        </form>
+        <ForgotPassword />
       </>
     );
 
   const canEdit = ["super_admin", "hr_admin"].includes(user.role);
-  const pages = user.role === "employee"
-    ? ["dashboard", "requests", "leave", "location"]
-    : ["dashboard", "requests", "leave", "location", "analytics", "departments", "employees"];
+  const pages =
+    user.role === "employee"
+      ? ["dashboard", "requests", "leave", "location"]
+      : ["dashboard", "requests", "leave", "location", "analytics", "departments", "employees"];
 
   return (
     <>
-      <header className="flex justify-between border-b p-4">
-        <span>{user.email} ({user.role.replace("_", " ")})</span>
-        <button onClick={logout} className="text-blue-700">Log out</button>
+      <header className="legacy-header flex justify-between border-b p-4">
+        <span>
+          {user.email} ({user.role.replace("_", " ")})
+        </span>
+        <button onClick={logout} className="text-blue-700">
+          Log out
+        </button>
       </header>
       <ColourPicker />
       <Festival />
@@ -85,7 +90,9 @@ export default function App() {
       {user.role === "super_admin" && <Users />}
       <nav className="flex gap-4 px-4 pt-3 capitalize text-blue-700">
         {pages.map((p) => (
-          <button key={p} onClick={() => setPage(p)} className={page === p ? "font-semibold underline" : ""}>{p}</button>
+          <button key={p} onClick={() => setPage(p)} className={page === p ? "font-semibold underline" : ""}>
+            {p}
+          </button>
         ))}
       </nav>
       {page === "dashboard" && (
